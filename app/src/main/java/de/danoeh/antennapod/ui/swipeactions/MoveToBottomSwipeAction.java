@@ -1,6 +1,5 @@
 package de.danoeh.antennapod.ui.swipeactions;
 
-import android.content.Context;
 import androidx.fragment.app.Fragment;
 import de.danoeh.antennapod.R;
 import de.danoeh.antennapod.event.MessageEvent;
@@ -10,26 +9,11 @@ import de.danoeh.antennapod.model.feed.FeedItemFilter;
 import java.util.Collections;
 import org.greenrobot.eventbus.EventBus;
 
-public class MoveToBottomSwipeAction implements SwipeAction {
+public class MoveToBottomSwipeAction extends AbstractSwipeAction {
 
-    @Override
-    public String getId() {
-        return MOVE_TO_BOTTOM;
-    }
-
-    @Override
-    public int getActionIcon() {
-        return R.drawable.ic_arrow_full_down;
-    }
-
-    @Override
-    public int getActionColor() {
-        return R.attr.colorAccent;
-    }
-
-    @Override
-    public String getTitle(Context context) {
-        return context.getString(R.string.move_to_bottom_label);
+    public MoveToBottomSwipeAction() {
+        super(MOVE_TO_BOTTOM, R.drawable.ic_arrow_full_down, R.attr.colorAccent,
+                R.string.move_to_bottom_label);
     }
 
     @Override

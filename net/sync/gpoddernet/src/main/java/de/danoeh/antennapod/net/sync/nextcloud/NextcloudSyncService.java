@@ -49,10 +49,7 @@ public class NextcloudSyncService implements ISyncService {
     @Override
     public SubscriptionChanges getSubscriptionChanges(long lastSync) throws SyncServiceException {
         try {
-            HttpUrl.Builder url = makeUrl("/index.php/apps/gpoddersync/subscriptions");
-            url.addQueryParameter("since", "" + lastSync);
-            String responseString = performRequest(url, "GET", null);
-            JSONObject json = new JSONObject(responseString);
+            JSONObject json = getJsonSince("/index.php/apps/gpoddersync/subscriptions", lastSync);
             return ResponseMapper.readSubscriptionChangesFromJsonObject(json);
         } catch (JSONException | MalformedURLException e) {
             e.printStackTrace();
@@ -72,9 +69,7 @@ public class NextcloudSyncService implements ISyncService {
             final JSONObject requestObject = new JSONObject();
             requestObject.put("add", new JSONArray(addedFeeds));
             requestObject.put("remove", new JSONArray(removedFeeds));
-            RequestBody requestBody = RequestBody.create(
-                    requestObject.toString(), MediaType.get("application/json"));
-            performRequest(url, "POST", requestBody);
+            postJson(url, requestObject.toString());
         } catch (Exception e) {
             e.printStackTrace();
             throw new NextcloudSynchronizationServiceException(e);
@@ -86,10 +81,7 @@ public class NextcloudSyncService implements ISyncService {
     @Override
     public EpisodeActionChanges getEpisodeActionChanges(long timestamp) throws SyncServiceException {
         try {
-            HttpUrl.Builder uri = makeUrl("/index.php/apps/gpoddersync/episode_action");
-            uri.addQueryParameter("since", "" + timestamp);
-            String responseString = performRequest(uri, "GET", null);
-            JSONObject json = new JSONObject(responseString);
+            JSONObject json = getJsonSince("/index.php/apps/gpoddersync/episode_action", timestamp);
             return ResponseMapper.readEpisodeActionsFromJsonObject(json);
         } catch (JSONException | MalformedURLException e) {
             e.printStackTrace();
@@ -113,22 +105,24 @@ public class NextcloudSyncService implements ISyncService {
     private void uploadEpisodeActionsPartial(List<EpisodeAction> queuedEpisodeActions, int from, int to)
             throws NextcloudSynchronizationServiceException {
         try {
-            final JSONArray list = new JSONArray();
-            for (int i = from; i < to; i++) {
-                EpisodeAction episodeAction = queuedEpisodeActions.get(i);
-                JSONObject obj = episodeAction.writeToJsonObject();
-                if (obj != null) {
-                    list.put(obj);
-                }
-            }
+            final JSONArray list = EpisodeAction.writeToJsonArray(queuedEpisodeActions, from, to, null);
             HttpUrl.Builder url = makeUrl("/index.php/apps/gpoddersync/episode_action/create");
-            RequestBody requestBody = RequestBody.create(
-                    list.toString(), MediaType.get("application/json"));
-            performRequest(url, "POST", requestBody);
+            postJson(url, list.toString());
         } catch (Exception e) {
             e.printStackTrace();
             throw new NextcloudSynchronizationServiceException(e);
         }
+    }
+
+    private JSONObject getJsonSince(String path, long since) throws IOException, JSONException {
+        HttpUrl.Builder url = makeUrl(path);
+        url.addQueryParameter("since", "" + since);
+        return new JSONObject(performRequest(url, "GET", null));
+    }
+
+    private void postJson(HttpUrl.Builder url, String json) throws IOException {
+        RequestBody requestBody = RequestBody.create(json, MediaType.get("application/json"));
+        performRequest(url, "POST", requestBody);
     }
 
     private String performRequest(HttpUrl.Builder url, String method, RequestBody body) throws IOException {

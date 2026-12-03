@@ -179,11 +179,7 @@ public class FeedUpdateWorker extends Worker {
                     }
                 } catch (Exception e) {
                     e.printStackTrace();
-                    DBWriter.setFeedLastUpdateFailed(feed.getId(), true);
-                    DownloadResult status = new DownloadResult(feed.getTitle(),
-                            feed.getId(), Feed.FEEDFILETYPE_FEED, false,
-                            DownloadError.ERROR_IO_ERROR, e.getMessage());
-                    DBWriter.addDownloadStatus(status);
+                    FeedUpdateStatusReporter.reportFailure(feed, e.getMessage());
                 }
                 synchronized (notificationRemainingFeeds) {
                     notificationRemainingFeeds.remove(feed);
@@ -225,16 +221,14 @@ public class FeedUpdateWorker extends Worker {
             if (downloader.cancelled || downloader.getResult().getReason() == DownloadError.ERROR_DOWNLOAD_CANCELLED) {
                 return null;
             }
-            DBWriter.setFeedLastUpdateFailed(request.getFeedfileId(), true);
-            DBWriter.addDownloadStatus(downloader.getResult());
+            FeedUpdateStatusReporter.reportFailure(request.getFeedfileId(), downloader.getResult());
             return null;
         }
 
         FeedParserTask parserTask = new FeedParserTask(request);
         FeedHandlerResult feedHandlerResult = parserTask.call();
         if (!parserTask.isSuccessful()) {
-            DBWriter.setFeedLastUpdateFailed(request.getFeedfileId(), true);
-            DBWriter.addDownloadStatus(parserTask.getDownloadStatus());
+            FeedUpdateStatusReporter.reportFailure(request.getFeedfileId(), parserTask.getDownloadStatus());
             return null;
         }
         feedHandlerResult.feed.setLastRefreshAttempt(System.currentTimeMillis());

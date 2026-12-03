@@ -9,6 +9,10 @@ public class TranscriptParser {
     static final long MIN_SPAN = 5000L; // Merge short segments together to form a span of 5 seconds
     static final long MAX_SPAN = 8000L; // Don't go beyond 10 seconds when merging
 
+    static long toMillis(long hours, long minutes, long seconds, long milliseconds) {
+        return (hours * 60 * 60 * 1000) + (minutes * 60 * 1000) + (seconds * 1000) + milliseconds;
+    }
+
     public static Transcript parse(String str, String typeStr) {
         if (str == null || StringUtils.isBlank(str)) {
             return null;

@@ -32,7 +32,9 @@ import org.greenrobot.eventbus.ThreadMode;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import de.danoeh.antennapod.R;
 import de.danoeh.antennapod.activity.MainActivity;
@@ -47,6 +49,8 @@ import de.danoeh.antennapod.event.playback.PlaybackPositionEvent;
 import de.danoeh.antennapod.ui.swipeactions.SwipeActions;
 import de.danoeh.antennapod.model.feed.FeedItem;
 import de.danoeh.antennapod.model.feed.FeedItemFilter;
+import de.danoeh.antennapod.model.feed.SortOrder;
+import de.danoeh.antennapod.storage.database.DBReader;
 import de.danoeh.antennapod.ui.common.EmptyViewHandler;
 import de.danoeh.antennapod.ui.common.LiftOnScrollListener;
 import io.reactivex.rxjava3.core.Completable;
@@ -63,6 +67,7 @@ public abstract class EpisodesListFragment extends Fragment
     public static final String TAG = "EpisodesListFragment";
     private static final String KEY_UP_ARROW = "up_arrow";
     protected static final int EPISODES_PER_PAGE = 150;
+    private static final Map<String, Pair<Integer, Integer>> scrollPositions = new HashMap<>();
     protected int page = 1;
     protected boolean isLoadingMore = false;
     protected boolean hasMoreItems = false;
@@ -98,6 +103,7 @@ public abstract class EpisodesListFragment extends Fragment
     public void onPause() {
         super.onPause();
         unregisterForContextMenu(recyclerView);
+        scrollPositions.put(getFragmentTag(), recyclerView.getScrollPosition());
     }
 
     @Override
@@ -440,6 +446,17 @@ public abstract class EpisodesListFragment extends Fragment
     }
 
     protected void onItemsFirstLoaded() {
+        recyclerView.restoreScrollPosition(scrollPositions.get(getFragmentTag()));
+    }
+
+    @NonNull
+    protected List<FeedItem> loadEpisodes(FeedItemFilter filter, SortOrder sortOrder) {
+        return DBReader.getEpisodes(0, page * EPISODES_PER_PAGE, filter, sortOrder);
+    }
+
+    @NonNull
+    protected List<FeedItem> loadMoreEpisodes(int page, FeedItemFilter filter, SortOrder sortOrder) {
+        return DBReader.getEpisodes((page - 1) * EPISODES_PER_PAGE, EPISODES_PER_PAGE, filter, sortOrder);
     }
 
     @Subscribe(sticky = true, threadMode = ThreadMode.MAIN)

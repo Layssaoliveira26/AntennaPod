@@ -234,15 +234,7 @@ public class GpodnetService implements ISyncService {
             URL url = new URI(baseScheme, null, baseHost, basePort,
                     String.format("%s/api/2/episodes/%s.json", baseFolder, username), null, null).toURL();
 
-            final JSONArray list = new JSONArray();
-            for (int i = from; i < to; i++) {
-                EpisodeAction episodeAction = episodeActions.get(i);
-                JSONObject obj = episodeAction.writeToJsonObject();
-                if (obj != null) {
-                    obj.put("device", deviceId);
-                    list.put(obj);
-                }
-            }
+            final JSONArray list = EpisodeAction.writeToJsonArray(episodeActions, from, to, deviceId);
 
             RequestBody body = RequestBody.create(list.toString(), JSON);
             Request.Builder request = new Request.Builder().post(body).url(url);

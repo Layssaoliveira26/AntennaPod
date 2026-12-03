@@ -1,6 +1,5 @@
 package de.danoeh.antennapod.ui.swipeactions;
 
-import android.content.Context;
 
 import androidx.fragment.app.Fragment;
 
@@ -9,26 +8,11 @@ import de.danoeh.antennapod.ui.episodeslist.FeedItemMenuHandler;
 import de.danoeh.antennapod.model.feed.FeedItem;
 import de.danoeh.antennapod.model.feed.FeedItemFilter;
 
-public class RemoveFromInboxSwipeAction implements SwipeAction {
+public class RemoveFromInboxSwipeAction extends AbstractSwipeAction {
 
-    @Override
-    public String getId() {
-        return REMOVE_FROM_INBOX;
-    }
-
-    @Override
-    public int getActionIcon() {
-        return R.drawable.ic_check;
-    }
-
-    @Override
-    public int getActionColor() {
-        return R.attr.icon_purple;
-    }
-
-    @Override
-    public String getTitle(Context context) {
-        return context.getString(R.string.remove_inbox_label);
+    public RemoveFromInboxSwipeAction() {
+        super(REMOVE_FROM_INBOX, R.drawable.ic_check, R.attr.icon_purple,
+                R.string.remove_inbox_label);
     }
 
     @Override

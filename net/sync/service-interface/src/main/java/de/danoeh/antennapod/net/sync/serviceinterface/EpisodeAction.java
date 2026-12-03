@@ -4,13 +4,16 @@ import android.text.TextUtils;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 import java.util.TimeZone;
 
@@ -151,6 +154,21 @@ public class EpisodeAction {
             return null;
         }
         return obj;
+    }
+
+    public static JSONArray writeToJsonArray(List<EpisodeAction> episodeActions, int from, int to,
+                                             @Nullable String deviceId) throws JSONException {
+        JSONArray list = new JSONArray();
+        for (int i = from; i < to; i++) {
+            JSONObject obj = episodeActions.get(i).writeToJsonObject();
+            if (obj != null) {
+                if (deviceId != null) {
+                    obj.put("device", deviceId);
+                }
+                list.put(obj);
+            }
+        }
+        return list;
     }
 
     @NonNull

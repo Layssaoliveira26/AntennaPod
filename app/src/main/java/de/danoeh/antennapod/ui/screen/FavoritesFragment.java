@@ -5,7 +5,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import androidx.annotation.NonNull;
-import androidx.core.util.Pair;
 
 import de.danoeh.antennapod.R;
 import de.danoeh.antennapod.storage.database.DBReader;
@@ -20,7 +19,6 @@ public class FavoritesFragment extends EpisodesListFragment {
     public static final String TAG = "FavoritesFragment";
     private static final FeedItemFilter FILTER_FAVORITES = new FeedItemFilter(
             FeedItemFilter.IS_FAVORITE, FeedItemFilter.INCLUDE_ALL_FEED_STATES);
-    private static Pair<Integer, Integer> scrollPosition = null;
 
     @NonNull
     @Override
@@ -45,29 +43,16 @@ public class FavoritesFragment extends EpisodesListFragment {
         return TAG;
     }
 
-    @Override
-    public void onPause() {
-        super.onPause();
-        scrollPosition = recyclerView.getScrollPosition();
-    }
-
-    @Override
-    protected void onItemsFirstLoaded() {
-        recyclerView.restoreScrollPosition(scrollPosition);
-    }
-
     @NonNull
     @Override
     protected List<FeedItem> loadData() {
-        return DBReader.getEpisodes(0, page * EPISODES_PER_PAGE, FILTER_FAVORITES,
-                UserPreferences.getAllEpisodesSortOrder());
+        return loadEpisodes(FILTER_FAVORITES, UserPreferences.getAllEpisodesSortOrder());
     }
 
     @NonNull
     @Override
     protected List<FeedItem> loadMoreData(int page) {
-        return DBReader.getEpisodes((page - 1) * EPISODES_PER_PAGE, EPISODES_PER_PAGE, FILTER_FAVORITES,
-                UserPreferences.getAllEpisodesSortOrder());
+        return loadMoreEpisodes(page, FILTER_FAVORITES, UserPreferences.getAllEpisodesSortOrder());
     }
 
     @Override

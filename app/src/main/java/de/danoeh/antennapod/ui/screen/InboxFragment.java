@@ -10,7 +10,6 @@ import android.view.ViewGroup;
 import android.widget.CheckBox;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.util.Pair;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import de.danoeh.antennapod.R;
@@ -37,7 +36,6 @@ public class InboxFragment extends EpisodesListFragment {
     private static final String PREF_NAME = "PrefNewEpisodesFragment";
     private static final String PREF_DO_NOT_PROMPT_REMOVE_ALL_FROM_INBOX = "prefDoNotPromptRemovalAllFromInbox";
     private SharedPreferences prefs;
-    private static Pair<Integer, Integer> scrollPosition = null;
 
     @NonNull
     @Override
@@ -64,17 +62,6 @@ public class InboxFragment extends EpisodesListFragment {
     }
 
     @Override
-    public void onPause() {
-        super.onPause();
-        scrollPosition = recyclerView.getScrollPosition();
-    }
-
-    @Override
-    protected void onItemsFirstLoaded() {
-        recyclerView.restoreScrollPosition(scrollPosition);
-    }
-
-    @Override
     public boolean onMenuItemClick(MenuItem item) {
         if (super.onMenuItemClick(item)) {
             return true;
@@ -96,15 +83,13 @@ public class InboxFragment extends EpisodesListFragment {
     @NonNull
     @Override
     protected List<FeedItem> loadData() {
-        return DBReader.getEpisodes(0, page * EPISODES_PER_PAGE,
-                new FeedItemFilter(FeedItemFilter.NEW),  UserPreferences.getInboxSortedOrder());
+        return loadEpisodes(new FeedItemFilter(FeedItemFilter.NEW), UserPreferences.getInboxSortedOrder());
     }
 
     @NonNull
     @Override
     protected List<FeedItem> loadMoreData(int page) {
-        return DBReader.getEpisodes((page - 1) * EPISODES_PER_PAGE, EPISODES_PER_PAGE,
-                new FeedItemFilter(FeedItemFilter.NEW), UserPreferences.getInboxSortedOrder());
+        return loadMoreEpisodes(page, new FeedItemFilter(FeedItemFilter.NEW), UserPreferences.getInboxSortedOrder());
     }
 
     @Override

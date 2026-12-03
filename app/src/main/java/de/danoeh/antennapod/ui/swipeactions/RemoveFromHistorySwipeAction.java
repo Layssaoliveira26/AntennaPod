@@ -1,6 +1,5 @@
 package de.danoeh.antennapod.ui.swipeactions;
 
-import android.content.Context;
 
 import androidx.fragment.app.Fragment;
 import java.util.Date;
@@ -12,28 +11,13 @@ import de.danoeh.antennapod.model.feed.FeedItem;
 import de.danoeh.antennapod.model.feed.FeedItemFilter;
 import org.greenrobot.eventbus.EventBus;
 
-public class RemoveFromHistorySwipeAction implements SwipeAction {
+public class RemoveFromHistorySwipeAction extends AbstractSwipeAction {
 
     public static final String TAG = "RemoveFromHistorySwipeAction";
 
-    @Override
-    public String getId() {
-        return REMOVE_FROM_HISTORY;
-    }
-
-    @Override
-    public int getActionIcon() {
-        return R.drawable.ic_history_remove;
-    }
-
-    @Override
-    public int getActionColor() {
-        return R.attr.icon_purple;
-    }
-
-    @Override
-    public String getTitle(Context context) {
-        return context.getString(R.string.remove_history_label);
+    public RemoveFromHistorySwipeAction() {
+        super(REMOVE_FROM_HISTORY, R.drawable.ic_history_remove, R.attr.icon_purple,
+                R.string.remove_history_label);
     }
 
     @Override

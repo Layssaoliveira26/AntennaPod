@@ -30,13 +30,12 @@ import androidx.annotation.VisibleForTesting;
 import androidx.documentfile.provider.DocumentFile;
 import de.danoeh.antennapod.model.MediaMetadataRetrieverCompat;
 import de.danoeh.antennapod.model.download.DownloadResult;
+import de.danoeh.antennapod.net.download.service.feed.FeedUpdateStatusReporter;
 import de.danoeh.antennapod.model.feed.FeedPreferences;
 import de.danoeh.antennapod.net.download.service.R;
 import de.danoeh.antennapod.storage.database.DBReader;
 import de.danoeh.antennapod.storage.database.FeedDatabaseWriter;
-import de.danoeh.antennapod.storage.database.DBWriter;
 import de.danoeh.antennapod.parser.feed.util.DateUtils;
-import de.danoeh.antennapod.model.download.DownloadError;
 import de.danoeh.antennapod.model.feed.Feed;
 import de.danoeh.antennapod.model.feed.FeedItem;
 import de.danoeh.antennapod.model.feed.FeedMedia;
@@ -70,12 +69,12 @@ public class LocalFeedUpdater {
 
             List<DownloadResult> downloadResults = DBReader.getFeedDownloadLog(feed.getId(), 1);
             if (downloadResults.isEmpty() || !downloadResults.get(0).isSuccessful()) {
-                reportSuccess(feed);
+                FeedUpdateStatusReporter.reportSuccess(feed);
             }
             return updatedFeed;
         } catch (Exception e) {
             e.printStackTrace();
-            reportError(feed, e.getMessage());
+            FeedUpdateStatusReporter.reportFailure(feed, e.getMessage());
         }
         return null;
     }
@@ -259,23 +258,6 @@ public class LocalFeedUpdater {
                 Log.d(TAG, "Unable to parse m4a metadata of " + file.getUri() + ": " + e.getMessage());
             }
         }
-    }
-
-    private static void reportError(Feed feed, String reasonDetailed) {
-        DownloadResult status = new DownloadResult(feed.getTitle(), feed.getId(),
-                Feed.FEEDFILETYPE_FEED, false, DownloadError.ERROR_IO_ERROR, reasonDetailed);
-        DBWriter.addDownloadStatus(status);
-        DBWriter.setFeedLastUpdateFailed(feed.getId(), true);
-    }
-
-    /**
-     * Reports a successful download status.
-     */
-    private static void reportSuccess(Feed feed) {
-        DownloadResult status = new DownloadResult(feed.getTitle(), feed.getId(),
-                Feed.FEEDFILETYPE_FEED, true, DownloadError.SUCCESS, null);
-        DBWriter.addDownloadStatus(status);
-        DBWriter.setFeedLastUpdateFailed(feed.getId(), false);
     }
 
     @FunctionalInterface

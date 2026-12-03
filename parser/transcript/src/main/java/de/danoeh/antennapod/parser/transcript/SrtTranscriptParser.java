@@ -128,6 +128,6 @@ public class SrtTranscriptParser {
         long minutes = Integer.parseInt(matcher.group(2));
         long seconds = Integer.parseInt(matcher.group(3));
         long milliseconds = Integer.parseInt(matcher.group(4));
-        return (hours * 60 * 60 * 1000) + (minutes * 60 * 1000) + (seconds * 1000) + milliseconds;
+        return TranscriptParser.toMillis(hours, minutes, seconds, milliseconds);
     }
 }

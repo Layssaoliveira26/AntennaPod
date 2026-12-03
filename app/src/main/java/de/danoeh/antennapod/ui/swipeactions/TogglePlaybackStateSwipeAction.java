@@ -1,6 +1,5 @@
 package de.danoeh.antennapod.ui.swipeactions;
 
-import android.content.Context;
 
 import androidx.fragment.app.Fragment;
 
@@ -9,26 +8,11 @@ import de.danoeh.antennapod.ui.episodeslist.FeedItemMenuHandler;
 import de.danoeh.antennapod.model.feed.FeedItem;
 import de.danoeh.antennapod.model.feed.FeedItemFilter;
 
-public class TogglePlaybackStateSwipeAction implements SwipeAction {
+public class TogglePlaybackStateSwipeAction extends AbstractSwipeAction {
 
-    @Override
-    public String getId() {
-        return TOGGLE_PLAYED;
-    }
-
-    @Override
-    public int getActionIcon() {
-        return R.drawable.ic_mark_played;
-    }
-
-    @Override
-    public int getActionColor() {
-        return R.attr.icon_gray;
-    }
-
-    @Override
-    public String getTitle(Context context) {
-        return context.getString(R.string.toggle_played_label);
+    public TogglePlaybackStateSwipeAction() {
+        super(TOGGLE_PLAYED, R.drawable.ic_mark_played, R.attr.icon_gray,
+                R.string.toggle_played_label);
     }
 
     @Override

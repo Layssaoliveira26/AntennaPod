@@ -7,7 +7,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.util.Pair;
 
 import de.danoeh.antennapod.R;
 import de.danoeh.antennapod.storage.database.DBReader;
@@ -31,7 +30,6 @@ import java.util.List;
 public class AllEpisodesFragment extends EpisodesListFragment {
     public static final String TAG = "EpisodesFragment";
     public static final String PREF_NAME = "PrefAllEpisodesFragment";
-    private static Pair<Integer, Integer> scrollPosition = null;
 
     @NonNull
     @Override
@@ -54,15 +52,13 @@ public class AllEpisodesFragment extends EpisodesListFragment {
     @NonNull
     @Override
     protected List<FeedItem> loadData() {
-        return DBReader.getEpisodes(0, page * EPISODES_PER_PAGE, getFilter(),
-                UserPreferences.getAllEpisodesSortOrder());
+        return loadEpisodes(getFilter(), UserPreferences.getAllEpisodesSortOrder());
     }
 
     @NonNull
     @Override
     protected List<FeedItem> loadMoreData(int page) {
-        return DBReader.getEpisodes((page - 1) * EPISODES_PER_PAGE, EPISODES_PER_PAGE, getFilter(),
-                UserPreferences.getAllEpisodesSortOrder());
+        return loadMoreEpisodes(page, getFilter(), UserPreferences.getAllEpisodesSortOrder());
     }
 
     @Override
@@ -83,17 +79,6 @@ public class AllEpisodesFragment extends EpisodesListFragment {
     @Override
     protected String getFragmentTag() {
         return TAG;
-    }
-
-    @Override
-    public void onPause() {
-        super.onPause();
-        scrollPosition = recyclerView.getScrollPosition();
-    }
-
-    @Override
-    protected void onItemsFirstLoaded() {
-        recyclerView.restoreScrollPosition(scrollPosition);
     }
 
     @Override

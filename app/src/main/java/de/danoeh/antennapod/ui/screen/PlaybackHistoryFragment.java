@@ -7,7 +7,6 @@ import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import androidx.annotation.NonNull;
-import androidx.core.util.Pair;
 
 import de.danoeh.antennapod.R;
 import de.danoeh.antennapod.ui.common.ConfirmationDialog;
@@ -27,7 +26,6 @@ public class PlaybackHistoryFragment extends EpisodesListFragment {
     public static final String TAG = "PlaybackHistoryFragment";
     private static final FeedItemFilter FILTER_HISTORY = new FeedItemFilter(
             FeedItemFilter.IS_IN_HISTORY, FeedItemFilter.INCLUDE_ALL_FEED_STATES);
-    private static Pair<Integer, Integer> scrollPosition = null;
 
     @NonNull
     @Override
@@ -50,17 +48,6 @@ public class PlaybackHistoryFragment extends EpisodesListFragment {
     @Override
     protected String getFragmentTag() {
         return TAG;
-    }
-
-    @Override
-    public void onPause() {
-        super.onPause();
-        scrollPosition = recyclerView.getScrollPosition();
-    }
-
-    @Override
-    protected void onItemsFirstLoaded() {
-        recyclerView.restoreScrollPosition(scrollPosition);
     }
 
     @Override
@@ -103,14 +90,13 @@ public class PlaybackHistoryFragment extends EpisodesListFragment {
     @NonNull
     @Override
     protected List<FeedItem> loadData() {
-        return DBReader.getEpisodes(0, page * EPISODES_PER_PAGE, FILTER_HISTORY, SortOrder.COMPLETION_DATE_NEW_OLD);
+        return loadEpisodes(FILTER_HISTORY, SortOrder.COMPLETION_DATE_NEW_OLD);
     }
 
     @NonNull
     @Override
     protected List<FeedItem> loadMoreData(int page) {
-        return DBReader.getEpisodes((page - 1) * EPISODES_PER_PAGE, EPISODES_PER_PAGE, FILTER_HISTORY,
-                SortOrder.COMPLETION_DATE_NEW_OLD);
+        return loadMoreEpisodes(page, FILTER_HISTORY, SortOrder.COMPLETION_DATE_NEW_OLD);
     }
 
     @Override
